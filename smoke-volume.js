@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {performancePreset as perf,createQualityBudget} from './performance-config.js';
-export const smokePreset=Object.freeze({absorption:7,scatter:1.1,cloudScale:1.19,roughness:.22,ior:1.47,haze:.27,exposure:1.17,steps:44,fractureDark:.75,multipleScatter:.5,causticStrength:3,lightSize:.54,ggxMix:0});
+export const smokePreset=Object.freeze({absorption:7,scatter:1.1,cloudScale:1.19,roughness:.22,ior:1.47,haze:.2,exposure:1.17,steps:44,fractureDark:.75,multipleScatter:.5,causticStrength:3,lightSize:.54,ggxMix:0});
 const base=new URL('./assets/smoke-volume/',import.meta.url);
 const get=async(name,text=false)=>{const r=await fetch(new URL(name,base));if(!r.ok)throw Error(name+' '+r.status);return text?r.text():r.arrayBuffer()};
 function floatTexture(buf){const a=new Float32Array(buf),h=Math.ceil(a.length/4096),p=new Float32Array(h*4096);p.set(a);const t=new T.DataTexture(p,1024,h,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;}
@@ -24,7 +24,7 @@ export async function createSmokeVolume(renderer,progress=()=>{}){
  function end(q){if(q){gl.endQuery(timer.TIME_ELAPSED_EXT);pending=q;}}
  
  // Compile before replacing the working renderer. Capture real driver compile errors.
- const compileStart=performance.now();progress(70,'COMPILING SHADERS','Waiting for the GPU shader compiler.');const previousHandler=renderer.debug.onShaderError;let shaderError=null;renderer.debug.onShaderError=(gl,p,v,f)=>{shaderError=Error([gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f)].join('\n'));};try{await Promise.all([renderer.compileAsync(volumeScene,camera),renderer.compileAsync(displayScene,camera)]);if(shaderError)throw shaderError;}finally{renderer.debug.onShaderError=previousHandler;}const compileMs=Math.round(performance.now()-compileStart);progress(86,'SHADERS READY','Preparing the first complete frame.');
+ const compileStart=performance.now();progress(70,'COMPILING SHADERS','Waiting for the GPU shader compiler.');const previousHandler=renderer.debug.onShaderError;let shaderError=null;renderer.debug.onShaderError=(gl,p,v,f)=>{shaderError=Error([gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f)].join('\n'));};try{const compile=Promise.all([renderer.compileAsync(volumeScene,camera),renderer.compileAsync(displayScene,camera)]);renderer.getContext().flush();await compile;if(shaderError)throw shaderError;}finally{renderer.debug.onShaderError=previousHandler;}const compileMs=Math.round(performance.now()-compileStart);progress(86,'SHADERS READY','Preparing the first complete frame.');
  function draw({objects,center,view,right,up,size,progress,moving,glow,quality,reading,scene,cam,hidePlanes}){
   const now=performance.now(),u=uniforms;poll();renderer.getDrawingBufferSize(drawSize);
   if(moving)lastMoving=now;const interactive=moving||now-lastMoving<perf.settleMs;
