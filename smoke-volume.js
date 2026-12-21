@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {performancePreset as perf,createQualityBudget} from './performance-config.js';
-export const smokePreset=Object.freeze({absorption:7,scatter:1.1,cloudScale:1.19,roughness:.22,ior:1.47,haze:.2,exposure:1.17,steps:44,fractureDark:.75,multipleScatter:.5,causticStrength:3,lightSize:.54,ggxMix:0});
+export const smokePreset=Object.freeze({absorption:7,scatter:1.1,cloudScale:1.19,roughness:.22,ior:1.47,haze:.27,exposure:1.17,steps:44,fractureDark:.75,multipleScatter:.5,causticStrength:3,lightSize:.54,ggxMix:0});
 const base=new URL('./assets/smoke-volume/',import.meta.url);
 const get=async(name,text=false)=>{const r=await fetch(new URL(name,base));if(!r.ok)throw Error(name+' '+r.status);return text?r.text():r.arrayBuffer()};
 function floatTexture(buf){const a=new Float32Array(buf),h=Math.ceil(a.length/4096),p=new Float32Array(h*4096);p.set(a);const t=new T.DataTexture(p,1024,h,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;}
