@@ -3,7 +3,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=document.createElement('canvas');canvas.id='fxWater';canvas.dataset.runtimeGenerated='';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
 const ctx=canvas.getContext('2d');let points=[],raf=0,last=null,lit=[],dpr=1,pointer=null;
 function resize(){dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}resize();addEventListener('resize',resize);
-const blocks=[...document.querySelectorAll('#content [data-edit-id]')].filter(n=>/^(P|H2|H3|H4)$/.test(n.tagName));
+const blocks=[...document.querySelectorAll('#content [data-edit-id]')].filter(n=>!n.closest('.project-info,.identity')&&/^(P|H2|H3|H4)$/.test(n.tagName));
 function wrap(){for(const n of blocks){if(n.querySelector('.word'))continue;const walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('a,button,code,.word,[contenteditable="true"]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const text of nodes){const frag=document.createDocumentFragment();for(const s of text.data.split(/(\s+|[\u3400-\u9FFF，。；、！？])/u).filter(Boolean)){if(/^\s+$/.test(s)){frag.append(document.createTextNode(s));continue;}const w=document.createElement('span');w.className='word';w.textContent=s;frag.append(w);}text.replaceWith(frag);}}}
 function unwrap(root){root.querySelectorAll('.word').forEach(w=>w.replaceWith(document.createTextNode(w.textContent)));root.normalize();}
 function clear(){lit.forEach(w=>w.classList.remove('lit'));lit=[];last=null;pointer=null;}

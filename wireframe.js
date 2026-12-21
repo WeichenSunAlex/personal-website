@@ -8,7 +8,7 @@ export function prepareDrawing(g,pixel) {
   shape.setAttribute('normal',new THREE.Float32BufferAttribute(g.m.n,3));
   const outline=new THREE.EdgesGeometry(shape,30);
   const front=new THREE.LineSegments(outline,new THREE.LineBasicMaterial({
-    color:0xbceeff,transparent:true,opacity:.92,depthWrite:false,toneMapped:false
+    color:pixel?0xffbe80:0xbceeff,transparent:true,opacity:.92,depthWrite:false,toneMapped:false
   }));
   const back=new THREE.LineSegments(outline,new THREE.LineDashedMaterial({
     color:0x9fbfff,transparent:true,opacity:.155,depthWrite:false,depthFunc:THREE.GreaterDepth,
@@ -43,17 +43,18 @@ export function prepareDrawing(g,pixel) {
         #ifdef PIXEL_ART
         // Four ordered thresholds keep the limited palette stable during rotation.
         float depth=smoothstep(-13.6,-10.45,viewP.z);
-        float light=clamp(.23+.31*depth+.39*n.y-.18*n.x+.08*viewP.y+emphasis*.18,0.,1.);
+        float light=clamp(.20+.35*depth+.41*n.y-.20*n.x+.08*viewP.y+emphasis*.18,0.,1.);
         vec2 pix=mod(floor(gl_FragCoord.xy),2.);
         float t=(2.*mod(pix.x+pix.y,2.)+pix.y+.5)/4.;
-        float shade=floor(light*6.+t);
-        vec3 c=vec3(.067,.055,.19);
-        if(shade>0.) c=vec3(.15,.14,.33);
-        if(shade>1.) c=vec3(.30,.27,.57);
-        if(shade>2.) c=vec3(.44,.43,.79);
-        if(shade>3.) c=vec3(.35,.72,.91);
-        if(shade>4.) c=vec3(.57,.925,.98);
-        if(shade>5.) c=vec3(.88,1.,1.);
+        float shade=floor(light*7.+t);
+        vec3 c=vec3(.105,.075,.10);
+        if(shade>0.) c=vec3(.22,.115,.13);
+        if(shade>1.) c=vec3(.39,.16,.14);
+        if(shade>2.) c=vec3(.66,.21,.085);
+        if(shade>3.) c=vec3(.94,.29,.05);
+        if(shade>4.) c=vec3(1.,.445,.12);
+        if(shade>5.) c=vec3(1.,.66,.33);
+        if(shade>6.) c=vec3(1.,.86,.62);
         #else
         vec2 uv=a.y>.96?local.xz:(a.x>.96?local.zy:local.xy);
 
@@ -81,6 +82,6 @@ export function updateDrawing(g,hover){
   const hot=hover===g.m.g||g.fx.material.uniforms.uHover.value>.25;
   surface.uniforms.emphasis.value=hot?1:0;
   surface.uniforms.fade.value=g.fade;
-  front.material.opacity=(hot?1:(pixel ? .64 : .87))*g.fade;
+  front.material.opacity=(hot?1:(pixel ? .45 : .87))*g.fade;
   back.material.opacity=(hot ? .22 : .094)*g.fade;
 }

@@ -18,9 +18,9 @@ function updateTime(){clock.textContent=format.format(new Date())}
 updateTime();setInterval(updateTime,15000);
 const nav=document.querySelector('.section-nav');
 function revealLink(){
- const a=nav.querySelector('.active');if(!a)return;
+ const a=nav.querySelector('[aria-current=page]')||nav.querySelector('.active');if(!a)return;
  const x=a.getBoundingClientRect(),n=nav.getBoundingClientRect();
- if(x.right>n.right||x.left<n.left)nav.scrollLeft+=x.left-n.left-(n.width-x.width)/2;
+ if(x.right>n.right-15||x.left<n.left+15)nav.scrollLeft+=x.left-n.left-(n.width-x.width)/2;
 }
 document.addEventListener('archive:entered',revealLink);
 addEventListener('resize',revealLink);

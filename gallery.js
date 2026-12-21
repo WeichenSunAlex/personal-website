@@ -11,11 +11,25 @@ function initGallery(gallery){
  let index=0,position=0,drag=null,lastStep=0,wheel=0,blockedClick=false,raf=0,opened=false;
  const rail=details.querySelector('.case-thumbs');let railStep=0,railWheel=0;
  rail.tabIndex=0;rail.setAttribute('aria-label','Project carousel. Scroll or use arrow keys to select another project.');
+ const steps=document.createElement('nav');
+ steps.className='gallery-index';
+ steps.dataset.runtimeGenerated='';
+ steps.setAttribute('aria-label','Select an item');
+ const jumps=projects.map((project,i)=>{
+   const item=document.createElement('button');
+   item.type='button';
+   item.textContent=String(i+1).padStart(2,'0');
+   item.setAttribute('aria-label',item.textContent+' '+project.querySelector('h3').textContent);
+   item.onclick=()=>select(i);
+   steps.append(item);
+   return item;
+ });
+ browse.append(steps);
  function layoutRail(){
   const mobile=mobileLayout.matches;
   if(mobile){thumbs.forEach(b=>{b.style.opacity="";b.style.visibility="";b.style.pointerEvents="";b.tabIndex=0;});return;}
   thumbs.forEach((b,j)=>{const d=j-index,dist=Math.abs(d),scale=dist===0?1:.72;
-   b.style.setProperty('--rail-offset',`${d*(mobile?85:64)}%`);b.style.setProperty('--rail-scale',scale);
+   b.style.setProperty('--rail-offset',`${d*90}%`);b.style.setProperty('--rail-scale',scale);
    b.style.opacity=dist===0?'1':dist===1?'.52':'0';b.style.visibility=dist>1?'hidden':'visible';b.style.pointerEvents=dist>1?'none':'auto';b.tabIndex=dist>1?-1:0;
   });
  }
@@ -32,6 +46,7 @@ function initGallery(gallery){
  function schedule(){if(!raf&&!opened)raf=requestAnimationFrame(animate);}
  function select(i,{scroll=true}={}){
   const old=index;index=Math.max(0,Math.min(projects.length-1,i));
+  jumps.forEach((button,j)=>{if(j===index)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');});
   projects.forEach((p,j)=>{p.classList.toggle('active',j===index);p.querySelector('.project-info').inert=!mobileLayout.matches&&j!==index;covers[j].setAttribute('aria-label',(mobileLayout.matches||j===index?'Open ':'Select ')+p.querySelector('h3').textContent);covers[j].setAttribute('aria-pressed',String(j===index));});
   thumbs.forEach((b,j)=>{b.classList.toggle('active',j===index);if(j===index)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
   articles.forEach((a,j)=>{a.hidden=j!==index;if(j!==index)a.querySelectorAll('video').forEach(v=>v.pause());else if(opened){// Keep full-size page images lazy; only the browser's near-viewport loader requests them.
